@@ -15,3 +15,5 @@ button:hover{transform:translateY(-1px)}
 @media(prefers-reduced-motion:reduce){.type{animation:none}.leave{display:none}}
 @media(min-width:900px){.scene{display:grid;grid-template-columns:46% 54%;align-items:center}.scene svg{background:#191e32}.scene article{padding:25px}.scene>div{padding:20px}.stats div{padding:14px}.stats b{font-size:22px}}
 @media(max-width:580px){main{padding:12px}.grid{gap:8px}header{font-size:10px}.stats div{padding:6px}.grid article{padding:9px}}
+:host{min-height:100vh;min-height:100dvh}main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.album{background:#21273d;padding:12px 18px;border-radius:10px}.album h3{margin:10px 0 2px}.album summary{font-weight:bold}

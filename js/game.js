@@ -1,3 +1,4 @@
+import {episode,apply,ending,titles} from './fates.js'
 import {art} from './office.js'
 import {loan,settle} from './economy.js'
 class CareerLab extends HTMLElement{
@@ -9,13 +10,16 @@ class CareerLab extends HTMLElement{
  if(!jobs){root.querySelector('main').textContent='職業資料載入失敗，請檢查 data/careers.json。';return}
 let j=0,mode,era,i,s,ends,historyLog
 const app=root.querySelector('main'),pick=n=>Math.floor(Math.random()*n)
-function screen(content,menu=false){app.innerHTML='<header>◆ PARALLEL CAREERS　/　03 '+(menu?'':'<button onclick="this.getRootNode().api.home()">回首頁</button>')+'</header>'+content+'<footer>CAREER SELECTOR　v0.3　 ·　虛構職涯故事，非就業預測</footer>';if(host.getBoundingClientRect().top<0)host.scrollIntoView()}
+function screen(content,menu=false){app.innerHTML='<header>◆ PARALLEL CAREERS　/　04 '+(menu?'':'<button onclick="this.getRootNode().api.home()">回首頁</button>')+'</header>'+content+'<footer>CAREER SELECTOR　v0.4　 ·　架空故事 · 股價與泡沫均為虛構</footer>';if(host.getBoundingClientRect().top<0)host.scrollIntoView()}
+const bookKey='career-endings-04'
+function book(){try{return JSON.parse(localStorage.getItem(bookKey))||[]}catch{return []}}
+function gallery(){let found=book();return '<details class="album"><summary>結局圖鑑　'+found.length+' / 16</summary>'+titles.map((t,k)=>(k%8===0?'<h3>'+(k?'2025':'1995')+'</h3>':'')+'<span class="badge">'+(k+1)+'　'+(found.includes(k)?t:'？？？')+'</span>').join('')+'</details>'}
 function home(){screen(`${getSave()?'<button class="full ice" onclick="this.getRootNode().api.resume()">▶ 繼續上次的人生 · '+jobs[getSave().j][0]+'</button>':''}<h1>職涯選擇器</h1><p>同一份工作，晚了三十年入行。你會把一身本領傳給誰？</p>
 <div class="row"><select aria-label="職業" onchange="this.getRootNode().api.selectJob(this.value)">${jobs.map(([name],k)=>'<option value="'+k+'" '+(j==k?'selected':'')+'>'+name+'</option>').join('')}</select><button onclick="this.getRootNode().api.randomJob()">⚄ 隨機抽職業</button></div>
 <div class="grid">${[0,1].map(n=>`<section class="${n?'new':''}">${art(n)}<article><b class="big">${n?2025:1995}</b><p>${n?'公司給你一個 AI 帳號。':'師傅給你一本舊筆記。'}</p><button class="full ${n?'ice':'hot'}" onclick="this.getRootNode().api.start(${n})">走這條路線 →</button></article></section>`).join('')}</div>
-<button class="full" onclick="this.getRootNode().api.start(2)">⇄　平行人生　先玩 1995，再玩 2025 →</button><details><summary>玩法與存檔</summary>每條路線有五次工作決策與五次人生事件。數字以虛構新台幣萬元計，薪資、通膨與房價均為遊戲設定。結局後可下載圖卡。新開局會覆蓋本機唯一存檔。投資於年底投入，隔年才計損益。退休帳戶自薪資提撥 6%。</details>`,true)}
+<button class="full" onclick="this.getRootNode().api.start(2)">⇄　平行人生　先玩 1995，再玩 2025 →</button>${gallery()}<details><summary>玩法與存檔</summary>每條路線有五次工作決策、五次年代插曲與五次人生事件。股票、泡沫及報酬均為架空劇情。數字以虛構新台幣萬元計，薪資、通膨與房價均為遊戲設定。結局後可下載圖卡。新開局會覆蓋本機唯一存檔。投資於年底投入，隔年才計損益。退休帳戶自薪資提撥 6%。</details>`,true)}
 function start(m){mode=m;ends=[];begin(m==1?1:0)}
-function begin(n){era=n;i=0;s=[5,0,0,0];historyLog=[];f={debt:0,monthly:0,fund:0,pension:0,target:0,year:era?2025:1995,cash:era?20:10,pay:(era?4.3:2.5)*[1.25,1,.95,.98,1,1.17,.94,1.14,1,.91][j],house:0,family:0,side:0,skills:0,phase:0,rolls:Array.from({length:5},()=>pick(2)),note:''};play()}
+function begin(n){era=n;i=0;s=[5,0,0,0];historyLog=[];f={path:[],stake:0,due:0,loss:0,debt:0,monthly:0,fund:0,pension:0,target:0,year:era?2025:1995,cash:era?20:10,pay:(era?4.3:2.5)*[1.25,1,.95,.98,1,1.17,.94,1.14,1,.91][j],house:0,family:0,side:0,skills:0,phase:0,rolls:Array.from({length:5},()=>pick(2)),note:''};play()}
 function shock(){
 let list=era?[
 ['AI 工具補助',2],['資料整理外包案',4],['舊工具停用，重買授權',-3],['自動化獎金',6],['轉職課程支出',-2]
@@ -24,7 +28,11 @@ if(f.rolls[i]){let [t,x]=list[i];f.cash+=x;let msg=t+'，現金 '+(x>0?'+':'')+x
 }
 function play(){
 if(f.target>f.year){save();return annual()}
-if(i<5){save();if(f.phase)return life()}
+if(i<5){save();if(f.phase){
+ if(f.path.length>i)return life()
+ let [title,body,...choices]=episode(era,i,f)
+ return panel(title,body,choices.map(([t,h,min])=>[t,h+(min>f.cash?'（現金不足）':''),!!min&&min>f.cash]),'fork')
+}}
 let [job,task,project,clue,skill,retire]=jobs[j]
 let story=era?[
 [2025,'數位學徒',`報到第一天，學長要你練習${task}。他忙著開會，只留下一個 AI 帳號。「下班前交一份操作紀錄。」`,'自己先做，再跟 AI 對答案','直接用 AI 跑完，整理成範本'],
@@ -48,18 +56,18 @@ if(i===4&&!era)title=finalName
 panel(title,body,[a,b].map((t,k)=>[t,era?(k?'月薪 +13% · 加速自動化':'月薪 +7% · 增加轉職準備'):(k?'月薪 +23% · 累積人脈':'月薪 +17% · 精進技術')]),'choose')
 }
 let f,storageOK=true
-const key='parallel-career-03',fmt=x=>x.toFixed(1)+' 萬',startYear=()=>era?2025:1995,price=()=> (era?1480:360)*1.036**(f.year-startYear()),cost=()=>((era?2.65:1.55)+f.family*.42-(f.house?.5:0))*1.019**(f.year-startYear()),net=()=>f.cash+f.fund+f.pension-f.debt+(f.house?price()*f.house:0)
+const key='career-selector-standalone-04',fmt=x=>x.toFixed(1)+' 萬',startYear=()=>era?2025:1995,price=()=> (era?1480:360)*1.036**(f.year-startYear()),cost=()=>((era?2.65:1.55)+f.family*.42-(f.house?.5:0))*1.019**(f.year-startYear()),net=()=>f.stake-f.due+f.cash+f.fund+f.pension-f.debt+(f.house?price()*f.house:0)
 function save(){try{localStorage.setItem(key,JSON.stringify({j,mode,era,i,s,ends,historyLog,f}))}catch{storageOK=false}}
 function getSave(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function resume(){let z=getSave();if(!z)return home();({j,mode,era,i,s,ends,historyLog,f}=z);ends.length&&ends.at(-1).era===era?report():play()}
 function stats(){return '<div class="stats">'+[['月薪',f.pay],['每月生活費',cost()],['現金',f.cash],['房價',price()]].map(([t,x])=>'<div><small>'+t+'</small><b>'+fmt(x)+'</b></div>').join('')+'</div>'}
 function panel(title,body,options,act){
-screen(`<div class="row"><h2>${jobs[j][0]}</h2><small>${storageOK?'已自動存檔':'無法儲存'} · ${i*2+f.phase+1} / 10</small></div>${stats()}<section class="scene ${era?'new':''}"><div>${art(era,era?Math.max(1,3-Math.floor(i/2)):Math.min(3,i+1),i,f.year,!!era&&!f.phase&&[2,4].includes(i))}</div><article>
-<b>${f.year} 年 · ${22+f.year-startYear()} 歲　/　${f.phase?'人生事件':'職涯決策'}</b><h2>${title}</h2>
+screen(`<div class="row"><h2>${jobs[j][0]}</h2><small>${storageOK?'已自動存檔':'無法儲存'} · ${3*i+(f.phase?(act==="fork"?2:3):1)} / 15</small></div>${stats()}<section class="scene ${era?'new':''}"><div>${art(era,era?Math.max(1,3-Math.floor(i/2)):Math.min(3,i+1),i,f.year,!!era&&!f.phase&&[2,4].includes(i))}</div><article>
+<b>${f.year} 年 · ${22+f.year-startYear()} 歲　/　${act==='fork'?'年代插曲 · 虛構行情':f.phase?'人生事件':'職涯決策'}</b><h2>${title}</h2>
 ${f.note?'<div class="note">'+f.note+'</div>':''}<p>${body}</p>
 <small>專業 ${s[0]}　${era?'AI 接手':'聲望'} ${s[1]}%　${era?'Skill '+f.skills+' 個':'徒弟 '+s[2]+' 人'}</small><progress max="100" value="${s[1]}"></progress>
 ${options.map(([t,h,lock],k)=>`<button class="full" ${lock?'disabled':''} onclick="this.getRootNode().api.${act}(${k},this.firstChild.textContent)">${t}<small>${h}</small></button>`).join('')}
-<details><summary>查看收支和歷程</summary>淨資產 ${fmt(net())} · 每月副業 ${fmt(f.side)}<br>每年生活費增加 1.9%，房價增加 3.6%。購屋可選貸款或全額，扣除租屋開銷。負現金視為無息負債。<p>${historyLog.join('<br>')}</p></details></article></section>`)}
+<details><summary>查看收支和歷程</summary>淨資產 ${fmt(net())} · 每月副業 ${fmt(f.side)}<br>劇情持倉 ${fmt(f.stake)} · 借款本息 ${fmt(f.due)}<br>每年生活費增加 1.9%，房價增加 3.6%。購屋可選貸款或全額，扣除租屋開銷。負現金視為無息負債。<p>${historyLog.join('<br>')}</p></details></article></section>`)}
 function advance(y){f.target=y}
 function annual(){
  const y=f.year, left=f.target-y
@@ -88,6 +96,12 @@ f.pay*=era?(k?1.13:1.07):(k?1.23:1.17)
 f.skills+=era?(k?12:4):0;f.phase=1
 f.note=era?'你交付了 '+(k?12:4)+' 個 Skill，主管核准加薪。':'新合約談成了，師傅把你的名字寫進負責人欄。'
 advance(era?2025+i:[1996,2000,2008,2020,2032][i]);if(f.target===f.year)shock();play()}
+function fork(k,t){
+ const outcome=apply(era,i,k,f)
+ record(t+' · '+outcome)
+ f.note=outcome
+ play()
+}
 function life(){
 const r=f.rolls[i],house=['買下自住房',f.cash>=price()?'全額支付 '+fmt(price()):'現金不足，需 '+fmt(price()),f.cash<price()]
 let events=[
@@ -123,28 +137,33 @@ let badges=era?['自我取代',s[1]>=85?'年度最佳員工':'最後一個人類
 if(f.house)badges.push('有殼人生')
 if(f.side)badges.push('斜槓人生')
 if(f.family===2)badges.push('一家三口')
-let text=era?`你交付的 ${f.skills} 個 Skill 讓 AI 獨立完成了${skill}。主管宣布專案大獲成功，接著取消你的職位。你失業了。資遣信的結尾，正是你教 AI 寫的那句「祝你前程似錦」。${s[2]>=14?'隔天，你帶著作品集去面試。':''}`:`退休這天，你${retire}。你從學徒一路成為${skill}大師。當年帶過的 ${s[2]} 位徒弟合送一本手寫筆記，最後一頁寫著「師傅，這次換我們教你。」`
-text+=' '+jobs[j][era?12:11]
-if(era)text+=' 螢幕跳出你訓練的 Agent：「資遣面談已完成。請問您滿意本次服務嗎？」'
+if(era&&f.path[1]===2){f.cash-=12;record('離職扣回留任獎金 12 萬')}
+let [id,story]=ending(era,f,s,net())
+let title=titles[id]
+try{localStorage.setItem(bookKey,JSON.stringify([...new Set([...book(),id])]))}catch{}
+let text=era?'公司讓 AI 接手了'+skill+'，你的職位被裁撤。'+(f.loss?'泡沫破裂時，基金從高點跌掉了 '+fmt(f.loss)+'。':''):'你從學徒成為'+skill+'大師，帶過 '+s[2]+' 位徒弟。'
+text+=story
+if(!era&&f.path[0]===0&&f.path[1]===0)badges.push('餅乾盒十倍股')
+if(era&&f.loss)badges.push('泡沫倖存者')
 if(f.debt)badges.push('帶著房貸離場')
-ends.push({debt:f.debt,fund:f.fund,pension:f.pension,era,badges,text,year:f.year,age:22+f.year-startYear(),pay:f.pay,cost:cost(),cash:f.cash,net:net(),house:f.house,side:f.side,history:historyLog.slice(),price:price()})
+ends.push({title,id,debt:f.debt,fund:f.fund,pension:f.pension,era,badges,text,year:f.year,age:22+f.year-startYear(),pay:f.pay,cost:cost(),cash:f.cash,net:net(),house:f.house,side:f.side,history:historyLog.slice(),price:price()})
 save();report()}
 function report(){
-screen('<h2>'+jobs[j][0]+' ／ 人生報告</h2><div class="'+(ends.length===2?'grid result':'')+'">'+ends.map(e=>`<section class="${e.era?'new':''}">${art(e.era,e.era?0:3,5,e.year)}<article><b>${e.year} 年 · ${e.age} 歲</b><h2>${e.era?'我的職位已自動化':'從學徒到大師'}</h2><p>${e.text}</p>${e.badges.map(x=>'<span class="badge">'+x+'</span>').join('')}<p>離職前月薪 ${fmt(e.pay)}<br>每月生活費 ${fmt(e.cost)}<br>每月副業 ${fmt(e.side)}<br>現金 ${fmt(e.cash)} · ${e.house===1?'自住房':e.house?'小宅':'租屋'}<br>基金 ${fmt(e.fund)} · 退休帳戶 ${fmt(e.pension)}<br>剩餘房貸 ${fmt(e.debt)}<br><b>淨資產 ${fmt(e.net)}</b></p><details><summary>回顧選擇與隨機事件</summary>${e.history.join('<br>')}</details></article></section>`).join('')+'</div><p>兩條人生的工作年數不同，金額為各自結局當年的虛構名目值。</p>'+(mode===2&&!era?'<button class="full ice" onclick="this.getRootNode().api.begin(1)">換到 2025 年，從學徒重新開始 →</button>':'<button class="full hot" onclick="this.getRootNode().api.share()">下載人生分享卡 PNG</button><button class="full" onclick="this.getRootNode().api.randomJob()">重新投胎 ↻</button>'))}
+screen('<h2>'+jobs[j][0]+' ／ 人生報告</h2><div class="'+(ends.length===2?'grid result':'')+'">'+ends.map(e=>`<section class="${e.era?'new':''}">${art(e.era,e.era?0:3,5,e.year)}<article><b>${e.year} 年 · ${e.age} 歲</b><h2>${e.title}</h2><p>${e.text}</p>${e.badges.map(x=>'<span class="badge">'+x+'</span>').join('')}<p>離職前月薪 ${fmt(e.pay)}<br>每月生活費 ${fmt(e.cost)}<br>每月副業 ${fmt(e.side)}<br>現金 ${fmt(e.cash)} · ${e.house===1?'自住房':e.house?'小宅':'租屋'}<br>基金 ${fmt(e.fund)} · 退休帳戶 ${fmt(e.pension)}<br>剩餘房貸 ${fmt(e.debt)}<br><b>淨資產 ${fmt(e.net)}</b></p><details><summary>回顧選擇與隨機事件</summary>${e.history.join('<br>')}</details></article></section>`).join('')+'</div>'+gallery()+'<p>兩條人生的工作年數不同，金額為各自結局當年的虛構名目值。</p>'+(mode===2&&!era?'<button class="full ice" onclick="this.getRootNode().api.begin(1)">換到 2025 年，從學徒重新開始 →</button>':'<button class="full hot" onclick="this.getRootNode().api.share()">下載人生分享卡 PNG</button><button class="full" onclick="this.getRootNode().api.randomJob()">重新投胎 ↻</button>'))}
 function share(){
 let c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1350
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function line(t,y,size,col='#faf5df'){g.fillStyle=col;g.font='bold '+size+'px sans-serif';g.fillText(t,85,y,910)}
-rect(0,0,1080,1350,'#171925');line('PARALLEL CAREERS     /     03',100,30,'#88ede2');line(jobs[j][0],208,78)
+rect(0,0,1080,1350,'#171925');line('PARALLEL CAREERS     /     04',100,30,'#88ede2');line(jobs[j][0],208,78)
 ends.forEach((e,k)=>{let y=280+k*445,a=e.era?'#88ede2':'#ffcd77';rect(55,y,970,408,'#292c40');rect(55,y,10,408,a)
 line((e.era?'2025':'1995')+'  →  '+e.year+'    /    '+e.age+' 歲',y+68,40,a)
-line(e.era?'我教會 AI，然後失業了。':'我教會了下一代。',y+158,60)
+line(e.title,y+158,60)
 line('離職前月薪 '+fmt(e.pay)+'    淨資產 '+fmt(e.net),y+255,36)
 line(e.badges.join('  ·  '),y+345,34,a)})
 if(ends.length===1)line('換個年代，你會把本領傳給誰？',930,53)
-line('職涯選擇器    /    虛構人生模擬    ·    Automotive Bits',1260,30)
+line('職涯選擇器    /    虛構人生模擬    ·    Career Selector',1260,30)
 let link=document.createElement('a');link.href=c.toDataURL();link.download='Career-Selector.png';link.click()}
-root.api={home,resume,start,begin,choose,decide,tick,share,randomJob(){j=(j+1+pick(jobs.length-1))%jobs.length;home()},selectJob(value){j=+value}}
+root.api={fork,home,resume,start,begin,choose,decide,tick,share,randomJob(){j=(j+1+pick(jobs.length-1))%jobs.length;home()},selectJob(value){j=+value}}
 j=pick(jobs.length);home()
 
  }
