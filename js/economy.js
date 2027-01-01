@@ -1,3 +1,4 @@
+import {spread} from "./life.js?v=05"
 // All monetary amounts are in fictional NT$10,000.
 export function loan(price){
  const r=.024/12, debt=price*.8
@@ -5,7 +6,7 @@ export function loan(price){
 }
 export function settle(f,expense,invest){
  const before=f.cash
- const rate=[-.14,-.05,.03,.07,.12,.19][Math.floor(Math.random()*6)]
+ const rate=[-.14,-.05,.03,.07,.12,.19][Math.floor(Math.random()*6)]*spread[f.asset]
  f.fund*=1+rate
  for(let m=0;m<12;m++){
   const due=f.debt*1.002, paid=Math.min(f.monthly,due)
