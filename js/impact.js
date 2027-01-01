@@ -87,7 +87,8 @@ function applyImpact(i, k, r) {
       (z.a[12] !== k
         ? " 兩次選擇方向不同，這次由支持者決定最後結果。"
         : " 你兩次的選擇一致，決定了最後結果。");
-  if (i === 8) r[4 + k * 2] = careers[z.job][0] + (k ? "（轉行）" : "（本行）");
+  if (i === 8)
+    r[4 + k * 2] = careers[z.job][0] + (k % 2 ? "（轉行）" : "（本行）");
   if (i === 10 && k === 1) r[6] = "回到現場，專攻" + careers[z.job][3];
   z.log.at(-1)[2] = r[4 + k * 2];
   receipt(
@@ -150,6 +151,7 @@ function timeline() {
           " · " +
           p.choice +
           "</summary>" +
+          historyCardForEntry(p) +
           entry(p) +
           "</details>",
       )
@@ -168,7 +170,9 @@ function consequencesPage() {
       entry(p) +
       bonds() +
       '<button class="go next" id="continue">' +
-      (z.i === 14 ? "打開 2069 年的信" : "繼續這段人生") +
+      (z.i === 14 && z.letters[2062] !== undefined
+        ? "打開 2069 年的信"
+        : "繼續這段人生") +
       " →</button>" +
       timeline(),
   );

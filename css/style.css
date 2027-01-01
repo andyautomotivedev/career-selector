@@ -271,3 +271,20 @@ button:disabled {
 button:hover small {
   color: inherit;
 }
+.press {
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border-block: 2px solid #24635f;
+  background: #e7efe4;
+  color: #173f42;
+  font-size: 16px;
+}
+.press p {
+  margin: 6px 0;
+  font-family: serif;
+  line-height: 1.8;
+}
+.press a {
+  color: #205650;
+  font-size: 14px;
+}

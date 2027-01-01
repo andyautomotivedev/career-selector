@@ -89,8 +89,8 @@ function choose(k) {
   if (i === 4) z.thanks = k === 2;
   if (i === 6) z.cash += [6, -2, 1][k];
   if (i === 8) {
-    z.job = rank()[k];
-    z.cash += k ? -2 : 0;
+    z.job = rank()[k % 2] + (k >= 2 ? 4 : 0);
+    z.cash += k % 2 ? -2 : 0;
     z.note = careers[z.job][1];
   }
   if (i === 9) {
@@ -129,7 +129,6 @@ function choose(k) {
       (z.a[12] === k
         ? k
         : Number(z.friend + Number(z.shared) + Number(z.junior >= 3) < 4));
-    book = [...new Set([...book, z.end])];
   }
   persist();
   render();

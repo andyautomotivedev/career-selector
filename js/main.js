@@ -1,3 +1,4 @@
+let archive, answers;
 let consequences, missions, school, worlds, careers, tasks;
 async function load(name) {
   const response = await fetch("./data/" + name + ".json?v=03");
@@ -10,6 +11,10 @@ async function init() {
   );
   [consequences, missions] = await Promise.all(
     ["consequences", "missions"].map(load),
+  );
+  archive = await load("archive");
+  answers = workTasks.map(
+    (v, i) => v.answer || ["CID", "AB031", "BCA", "雨天倒車"][i],
   );
   school = events.map((x) => [
     x.date,

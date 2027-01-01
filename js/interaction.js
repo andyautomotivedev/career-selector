@@ -155,9 +155,7 @@ function work() {
   el("help").onclick = () =>
     done(
       "職場帶教",
-      "前輩帶你找到了答案「" +
-        ["CID", "AB031", "BCA", "雨天倒車"][z.job] +
-        "」。下次換你帶新人。",
+      "前輩帶你找到了答案「" + answers[z.job] + "」。下次換你帶新人。",
     );
 }
 function finishTask() {
@@ -232,18 +230,19 @@ function finishTask() {
       if (
         !(z.job === 3
           ? /雨/.test(v) && /倒|後退/.test(v) && !/晴|前進/.test(v)
-          : v === ["CID", "AB031", "BCA"][z.job])
+          : v === answers[z.job])
       ) {
-        out.textContent = [
-          "比對必要欄位，rc 是指令回傳碼。",
-          "先對發票號碼，金額相同不一定重複。",
-          "街景用 B 開頭，保留三秒沉默。",
-          "請寫下天氣和方向兩個條件。",
-        ][z.job];
+        out.textContent =
+          [
+            "比對必要欄位，rc 是指令回傳碼。",
+            "先對發票號碼，金額相同不一定重複。",
+            "街景用 B 開頭，保留三秒沉默。",
+            "請寫下天氣和方向兩個條件。",
+          ][z.job] || "重新查閱紀錄，只填指定代號。";
         return;
       }
       z.cash += 0.5;
-      z.s[z.job] += 2;
+      z.s[z.job % 4] += 2;
       z.pro = true;
       done("職場實作", "你獨立完成任務，拿到 5,000 元獎金，專長 +2。");
       break;

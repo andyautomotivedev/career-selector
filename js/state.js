@@ -1,4 +1,4 @@
-const key = "tw2020pilot3",
+const key = "tw2020pilot4",
   app = document.querySelector("main");
 let z,
   book = [],
@@ -18,6 +18,7 @@ function persist() {
 }
 function fresh() {
   z = {
+    letters: {},
     taken: {},
     side: {},
     timeline: [],

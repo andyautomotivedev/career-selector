@@ -217,7 +217,9 @@ function episode() {
     draw();
   }
   if (id === 9) {
-    const base = [44000, 38000, 35000, 34000][z.job],
+    const base = [44000, 38000, 35000, 34000, 40000, 37000, 36000, 35500][
+        z.job
+      ],
       limit = base + (z.evidence ? 6000 : 2000) + (z.friend >= 4 ? 2000 : 0);
     present(
       "2026",

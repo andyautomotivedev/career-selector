@@ -1,8 +1,11 @@
-# 人生選擇器 Alpha 3
-把 alpha/ 放到 career-selector 儲存庫根目錄。在根目錄執行 python3 -m http.server 8000，造訪 http://localhost:8000/alpha/ 。資料以 fetch 載入，請勿直接雙擊 HTML。無須建置。
-data/events.json 為各階段事件，worlds.json 為世界線和結局，careers.json 為職業，tasks.json 為職業題目。職業與任務按相同索引配對，答案判定及互動輸入在 js/interaction.js。請保留各階段的順序，因為事件效果依索引寫在 js/story.js。選項 tag 對應資訊、商管、創作、實作（0 到 3）。部分動態對話與介面文字在 js/view.js。js/state.js 負責存檔，js/main.js 載入資料。Alpha 3 使用獨立存檔與結局圖鑑，不會讀取或覆蓋 Alpha 2 的進度，需在同一瀏覽器與相同網站來源才能續玩。
+# 人生選擇器 v1.0 Alpha 4
 
-## 選擇的後果
-每次決定後先看自己和身邊的人的變化，再繼續故事。展開紀錄可回顧過去的選擇。試著在 2028 年採取不同的交接方式，再比較 2030 年投入的時間如何改變小岑在 2031 年的回應。
+將 index.html、css、data、js 一起放進 GitHub Pages 發布目錄。用 python3 -m http.server 8000 啟動後瀏覽 http://localhost:8000/，直接雙擊 HTML 無法載入資料。Alpha 4 使用獨立的瀏覽器存檔與結局圖鑑，不讀取 Alpha 3 進度。
 
-data/consequences.json 和 js/impact.js 管理後果與跨年事件。data/missions.json 和 js/episodes.js 負責新增的互動。文字輸入採用本機規則或保留在故事中，小岑的回覆以你投入的時間和關係為準。金額只計算劇情事件，未模擬完整收支。未來情境皆為虛構。
+## 內容維護
+
+- data/events.json 放 2020 到 2036 主線。data/worlds.json 放 12 個世界與 24 個結局。js/story.js 按事件索引推進，請保持順序。
+- data/archive.json 的 news 是五則史實與公告連結。人物情節均為虛構，2027 年起為架空未來。world 與 work 依世界和職業索引提供過場。
+- rows 每列開頭為年份、主線索引、姓名、身分、標題。回訪時多兩欄，依初遇的選擇決定回憶。接續為故事與兩組選項，每組依序為標籤、自身後果、他人後果、效果值。A 增加對應技能，B 改變劇情結餘（萬元）。js/archive.js 負責插入事件與回顧。
+- data/careers.json 和 tasks.json 按相同順序對應。前後四職各對應資訊、商管、創作、實作。每局按前兩項專長提出四份工作。薪資為遊戲設定，現金不含日常收支。
+- js/impact.js 和 data/consequences.json 處理決定後果。js/episodes.js、js/interaction.js 與 data/missions.json 處理實作。文字使用本機規則，沒有呼叫 AI 服務。
